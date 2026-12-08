@@ -21,6 +21,8 @@ public class CommandListener extends ListenerAdapter {
         commands.put("info", new InfoCommand());
         commands.put("echo", new EchoCommand());
         commands.put("timestamp", new TimestampCommand());
+        commands.put("headpet", new HeadpetCommand());
+        commands.put("create-meeting", new createMeetingCommand());
         logger.info("registered: {} command", commands.size());
     }
 

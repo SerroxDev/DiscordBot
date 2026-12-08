@@ -9,26 +9,18 @@ import java.time.format.DateTimeParseException;
 public class TimestampGenerator {
     private static final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-    public static String timeStampGenerator(String date, String time, String format) {
-
+    public static String timeStampGenerator(String date, String time) {
+        String dateTime = date + " " + time;
         try {
-            if (format != null) {
-                format = ":" + format;
-            }
-            String dateTime = date + " " + time;
             LocalDateTime localDateTime = LocalDateTime.parse(dateTime, dateFormat);
             Instant instant = localDateTime.atZone(ZoneId.of("Europe/Berlin")).toInstant();
             long seconds = instant.getEpochSecond();
-            if (format == null) {
 
-                return "<t:" + seconds + ">";
-            } else {
-                return "<t:" + seconds + format + ">";
-            }
+            return "<t:" + seconds + ":F>";
 
         } catch (
                 DateTimeParseException e) {
-            return "no valid Timestamp entered ";
+            return "the Timestamp{"+dateTime+"} you entered is invalid";
         }
     }
 }

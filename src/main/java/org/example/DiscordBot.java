@@ -30,6 +30,8 @@ public class DiscordBot {
                     .build();
 
             jda.awaitReady();
+            //
+            //
             logger.info("bot is online");
 
             registerSlashCommands();
@@ -43,18 +45,42 @@ public class DiscordBot {
             logger.error("jda instance not initialized");
             return;
         }
-        logger.info("registering Slash Commands");
-        jda.updateCommands()
-                .addCommands(
-                        Commands.slash("ping", "Checks ping"),
-                        Commands.slash("info", "info about bot"),
-                        Commands.slash("echo", "echo msg")
-                                .addOption(OptionType.STRING, "text", "echo text", true),
-                        Commands.slash("timestamp", "creates a Timestamp")
-                                .addOption(OptionType.STRING, "date", "dd.MM.yyyy", true)
-                                .addOption(OptionType.STRING, "time", "HH:mm", true)
-                                .addOption(OptionType.STRING, "style", "F for full Time or R for the relative time", true)
-                ).queue(success -> logger.info("Slash commands registert"),
-                        failure -> logger.error("failed to register Slash commands", failure));
+        final String[] GUILD_IDS ={
+                "703650666178019420",
+                "1356979677050175619"
+        };
+        for (String guildId : GUILD_IDS) {
+            var guild = jda.getGuildById(guildId);
+            if (guild == null) {
+                logger.error("guild with id " + guildId + " not found");
+                continue;
+            }
+            //guild commands
+            logger.info("registering slash commands for Guild: {}", guildId);
+            guild.updateCommands()
+                    .addCommands(
+                            Commands.slash("ping", "Checks ping"),
+
+                            Commands.slash("info", "info about bot"),
+
+                            Commands.slash("echo", "echo msg")
+                                    .addOption(OptionType.STRING, "text", "echo text", true),
+
+                            Commands.slash("timestamp", "creates a Timestamp")
+                                    .addOption(OptionType.STRING, "date", "dd.MM.yyyy", true)
+                                    .addOption(OptionType.STRING, "time", "HH:mm", true),
+
+                            Commands.slash("headpet", "give Miia a Headpet"),
+
+                            Commands.slash("create-meeting","This Command allows you to Amke a post with a Time and Date as well as a Activity and a description")
+                                    .addOption(OptionType.STRING, "date", "dd.MM.yyyy", true)
+                                    .addOption(OptionType.STRING, "time", "HH:mm", true)
+                                    .addOption(OptionType.STRING, "activity", "Type of activity",true)
+                                    .addOption(OptionType.STRING, "message", "short Message",true)
+                                    .addOption(OptionType.STRING, "description", "detailed Information",true)
+
+                    ).queue(success -> logger.info("Slash commands registert"),
+                            failure -> logger.error("failed to register Slash commands", failure));
+        }
     }
 }
