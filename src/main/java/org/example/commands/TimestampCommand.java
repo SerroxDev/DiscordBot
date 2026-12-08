@@ -2,6 +2,7 @@ package org.example.commands;
 
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
+import org.example.functions.TimestampGenerator;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -24,7 +25,7 @@ public class TimestampCommand implements Command {
 
     @Override
     public void executeSlash(SlashCommandInteractionEvent event) {
-        OptionMapping date = event.getOption("date");
+       /* OptionMapping date = event.getOption("date");
         OptionMapping time = event.getOption("time");
         OptionMapping style = event.getOption("style");
         try {
@@ -37,6 +38,18 @@ public class TimestampCommand implements Command {
             event.reply(timestamp).setEphemeral(false).queue();
         } catch (DateTimeParseException e){
             event.reply("no valid Timestamp entered ").queue();
-        }
+        }*/
+
+        OptionMapping date = event.getOption("date");
+        OptionMapping time = event.getOption("time");
+        OptionMapping format = event.getOption("style");
+        String dateString = date.getAsString();
+        String timeString = time.getAsString();
+        String formatString = format.getAsString();
+
+        TimestampGenerator generator = new TimestampGenerator();
+        String timestamp = generator.timeStampGenerator(dateString, timeString, formatString);
+
+        event.reply(timestamp).setEphemeral(false).queue();
     }
 }
