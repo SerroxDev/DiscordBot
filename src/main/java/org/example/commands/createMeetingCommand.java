@@ -1,18 +1,15 @@
 package org.example.commands;
 
-import net.dv8tion.jda.api.EmbedBuilder;
-import net.dv8tion.jda.api.entities.MessageEmbed;
-import net.dv8tion.jda.api.entities.User;
-import net.dv8tion.jda.api.entities.emoji.Emoji;
+import net.dv8tion.jda.api.interactions.components.text.TextInput;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
-import net.dv8tion.jda.api.interactions.commands.OptionMapping;
-import org.example.functions.TimestampGenerator;
+import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
+import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import net.dv8tion.jda.api.interactions.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
+import net.dv8tion.jda.api.interactions.modals.Modal;
 
-import java.awt.*;
-import java.time.format.DateTimeFormatter;
 
-public class createMeetingCommand implements Command {
-    private static final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+public class createMeetingCommand extends ListenerAdapter implements Command {
 
     @Override
     public String getName() {
@@ -26,35 +23,57 @@ public class createMeetingCommand implements Command {
 
     @Override
     public void executeSlash(SlashCommandInteractionEvent event) {
-        OptionMapping date = event.getOption("date");
-        OptionMapping time = event.getOption("time");
-        String dateString = date.getAsString();
-        String timeString = time.getAsString();
-        TimestampGenerator generator = new TimestampGenerator();
-        String timestamp = generator.timeStampGenerator(dateString, timeString);
 
-        OptionMapping activity = event.getOption("activity");
-        OptionMapping message = event.getOption("message");
-        OptionMapping description = event.getOption("description");
-        String activityString = activity.getAsString();
-        String messageString = message.getAsString();
-        String descriptionString = description.getAsString();
-        User user = event.getUser();
-        String userName = user.getGlobalName();
+        StringSelectMenu menu = StringSelectMenu.create("meeting_category")
+                .setPlaceholder("Select category")
+                .addOption("Gaming", "gaming")
+                .addOption("Movie", "movie")
+                .addOption("TV-Series", "tv-series")
+                .addOption("Ted-Talk", "ted-talk")
+                .addOption("Story-Time", "story-time")
+                .setRequiredRange(1, 1)
+                .build();
 
-        EmbedBuilder embedBuilder = new EmbedBuilder();
-        embedBuilder.setTitle(activityString);
-        embedBuilder.setDescription(messageString);
-        embedBuilder.setColor(new Color(135, 0, 180));
-        embedBuilder.addField("Author", userName, false);
-        embedBuilder.addField("Date and Time", timestamp, true);
-        embedBuilder.setFooter("Description: " + descriptionString, null);
+        event.reply("Select a meeting category:")
+                .addActionRow(menu)
+                .setEphemeral(true)
+                .queue();
+    }
 
-        MessageEmbed embed = embedBuilder.build();
-        event.replyEmbeds(embed).queue(interactionHook ->
-                interactionHook.retrieveOriginal().queue(message1 -> {
-                    message1.addReaction(Emoji.fromUnicode("\uD83D\uDC4D")).queue();
-                    message1.addReaction(Emoji.fromUnicode("\uD83D\uDC4E")).queue();
-                }));
+    @Override
+    public void onStringSelectInteraction(StringSelectInteractionEvent event) {
+
+        if (!event.getComponentId().equals("meeting_category")) {
+            return;
+        }
+
+        String category = event.getValues().get(0);
+
+        TextInput title = TextInput.create("title", "Meeting title", TextInputStyle.SHORT)
+                .setPlaceholder("Meeting title")
+                .setRequired(true)
+                .build();
+        TextInput date = TextInput.create("date", "Meeting date", TextInputStyle.SHORT)
+                .setPlaceholder("dd.MM.yyyy")
+                .setRequired(true)
+                .build();
+
+        TextInput time = TextInput.create("time", "Meeting time", TextInputStyle.SHORT)
+                .setPlaceholder("HH:mm")
+                .setRequired(true)
+                .build();
+
+        TextInput description = TextInput.create("description", "Meeting description", TextInputStyle.PARAGRAPH)
+                .setPlaceholder("Description")
+                .setRequired(false)
+                .build();
+
+        Modal modal = Modal.create("meeting_modal:" + category, "Create Meeting")
+                .addActionRow(title)
+                .addActionRow(date)
+                .addActionRow(time)
+                .addActionRow(description)
+                .build();
+        event.replyModal(modal).queue();
     }
 }

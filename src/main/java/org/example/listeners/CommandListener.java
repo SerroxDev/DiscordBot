@@ -15,6 +15,7 @@ import java.util.Map;
 public class CommandListener extends ListenerAdapter {
     private static final Logger logger = LoggerFactory.getLogger(DiscordBot.class);
     public static final Map<String, Command> commands = new HashMap<>();
+    private final createMeetingCommand meetingCommand = new createMeetingCommand();
 
     public CommandListener() {
         commands.put("ping", new PingCommand());
@@ -22,10 +23,12 @@ public class CommandListener extends ListenerAdapter {
         commands.put("echo", new EchoCommand());
         commands.put("timestamp", new TimestampCommand());
         commands.put("headpet", new HeadpetCommand());
-        commands.put("create-meeting", new createMeetingCommand());
+        commands.put("create-meeting", meetingCommand);
         logger.info("registered: {} command", commands.size());
     }
-
+    public createMeetingCommand getMeetingCommand() {
+        return meetingCommand;
+    }
     @Override
     public void onReady(@NotNull ReadyEvent event) {
         logger.info("JDA ready",
