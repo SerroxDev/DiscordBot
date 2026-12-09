@@ -7,7 +7,8 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.requests.GatewayIntent;
 import org.example.config.Config;
 import org.example.listeners.CommandListener;
-import org.example.listeners.ModalInteractionListeners;
+import org.example.listeners.CreateMeeting_ModalInteractionListeners;
+import org.example.utility.PraiseTheGoodGirlReminder;
 import org.example.utility.SelfDeletingMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,14 +31,17 @@ public class DiscordBot {
         try {
             CommandListener commandListener = new CommandListener();
             SelfDeletingMessage selfDeletingMessage = new SelfDeletingMessage();
-            ModalInteractionListeners modalListener =
-                    new ModalInteractionListeners(selfDeletingMessage);
+            PraiseTheGoodGirlReminder miauReminder = new PraiseTheGoodGirlReminder();
+            CreateMeeting_ModalInteractionListeners modalListener =
+                    new CreateMeeting_ModalInteractionListeners(selfDeletingMessage, miauReminder);
             jda = JDABuilder.createDefault(token)
                     .enableIntents(EnumSet.allOf(GatewayIntent.class))
                     .addEventListeners(
                             commandListener,
+                            commandListener.getMeetingCommand(),
                             modalListener,
-                            selfDeletingMessage
+                            selfDeletingMessage,
+                            miauReminder
                             )
                     .build();
 

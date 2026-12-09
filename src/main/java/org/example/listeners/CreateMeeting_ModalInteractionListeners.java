@@ -2,6 +2,7 @@
 package org.example.listeners;
 
 import org.example.functions.TimestampGenerator;
+import org.example.utility.PraiseTheGoodGirlReminder;
 import org.example.utility.SelfDeletingMessage;
 
 import net.dv8tion.jda.api.EmbedBuilder;
@@ -16,19 +17,25 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.interactions.components.selections.EntitySelectMenu;
 import net.dv8tion.jda.api.interactions.components.buttons.Button;
+import net.dv8tion.jda.api.interactions.components.ActionRow;
 
 import java.awt.Color;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static org.example.functions.TimestampGenerator.timeStampGenerator;
-
-public class ModalInteractionListeners extends ListenerAdapter {
+public class CreateMeeting_ModalInteractionListeners extends ListenerAdapter {
 
     private final SelfDeletingMessage selfDeletingMessage;
+    private final PraiseTheGoodGirlReminder miauReminder;
+    //On/Off Switch for Miau Reminder
+    private static final boolean ENABLE_MIAU_REMINDER = true;
 
-    public ModalInteractionListeners(SelfDeletingMessage selfDeletingMessage) {
+    public CreateMeeting_ModalInteractionListeners(
+            SelfDeletingMessage selfDeletingMessage,
+            PraiseTheGoodGirlReminder miauReminder
+    ) {
         this.selfDeletingMessage = selfDeletingMessage;
+        this.miauReminder = miauReminder;
     }
 
     // Zwischenspeicher für noch nicht veröffentlichte Meetings
@@ -101,11 +108,12 @@ public class ModalInteractionListeners extends ListenerAdapter {
         );
 
         // Auswahl anzeigen
-        event.reply("Select users and roles to notify:")
-                .addActionRow(userMenu)
-                .addActionRow(roleMenu)
-                .addActionRow(publishButton)
-                .setEphemeral(true)
+        event.editMessage("Select users and roles to notify:")
+                .setComponents(
+                        ActionRow.of(userMenu),
+                        ActionRow.of(roleMenu),
+                        ActionRow.of(publishButton)
+                )
                 .queue();
     }
 
@@ -181,7 +189,7 @@ public class ModalInteractionListeners extends ListenerAdapter {
         }
 
         // Interaktion bestätigen und Meeting veröffentlichen
-        event.deferReply(true).queue(hook -> {
+        event.deferEdit().queue(hook -> {
 
             event.getGuildChannel()
                     .sendMessage(mentions.toString().trim())
@@ -199,11 +207,33 @@ public class ModalInteractionListeners extends ListenerAdapter {
                         // Zwischengespeicherte Daten entfernen
                         drafts.remove(userId);
 
-                        hook.deleteOriginal().queue();
+                        // Ursprüngliches Auswahlmenü löschen
+                        hook.deleteOriginal().queue(
+                                success -> {
+                                    // Erfolgsmeldung nur für den Ersteller
+                                    selfDeletingMessage.sendMessage(
+                                            event.getChannel(),
+                                            "Meeowting successfully published! " + event.getUser().getAsMention(),
+                                            userId,
+                                            successMessage -> {
 
-                        selfDeletingMessage.sendMessage(
-                                event.getChannel(),
-                                "Meeowting successfully published!"
+                                                if (ENABLE_MIAU_REMINDER) {
+                                                    miauReminder.startReminder(
+                                                            successMessage.getId(),
+                                                            event.getChannel().asGuildMessageChannel(),
+                                                            userId
+                                                    );
+                                                }
+
+                                            }
+                                    );
+                                },
+                                error -> {
+                                    // Auch bei fehlgeschlagenem Löschen Erfolg melden
+                                    hook.sendMessage("*Sad Miau noises*")
+                                            .setEphemeral(true)
+                                            .queue();
+                                }
                         );
 
                     }, error -> hook.editOriginal(

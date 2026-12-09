@@ -74,6 +74,7 @@ public class createMeetingCommand extends ListenerAdapter implements Command {
                 .addActionRow(time)
                 .addActionRow(description)
                 .build();
+        
         event.replyModal(modal).queue();
     }
 }
